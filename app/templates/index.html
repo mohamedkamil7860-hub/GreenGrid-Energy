@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenGrid Energy Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+ 
+<header>
+    <h1>GreenGrid Energy</h1>
+    <p>Solar Farm Operations and Reliability Portal</p>
+</header>
+ 
+<main>
+ 
+    <h2>Solar Farm Dashboard</h2>
+ 
+    <section class="summary">
+ 
+        <div class="card">
+            <h3>Total Facilities</h3>
+            <h2>{{ total_facilities }}</h2>
+        </div>
+ 
+        <div class="card">
+            <h3>Total Generation</h3>
+            <h2>{{ total_generation }} kW</h2>
+        </div>
+ 
+        <div class="card">
+            <h3>Offline Facilities</h3>
+            <h2>{{ offline_count }}</h2>
+        </div>
+ 
+    </section>
+ 
+    <h2>Solar Facility Status</h2>
+ 
+    <table>
+        <thead>
+            <tr>
+                <th>Solar Farm</th>
+                <th>Generation</th>
+                <th>Target</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+ 
+        <tbody>
+            {% for facility in facilities %}
+            <tr>
+                <td>{{ facility.name }}</td>
+                <td>{{ facility.generation }} kW</td>
+                <td>{{ facility.target }} kW</td>
+                <td>
+                    <span class="status {{ facility.status|lower }}">
+                        {{ facility.status }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+ 
+    <section class="app-info">
+        <p><strong>Application Version:</strong> {{ version }}</p>
+        <p><strong>Application Health:</strong>
+            <span id="health">Checking...</span>
+        </p>
+    </section>
+ 
+</main>
+ 
+<script>
+    fetch("/health")
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("health").textContent = data.status;
+        })
+        .catch(() => {
+            document.getElementById("health").textContent = "Unavailable";
+        });
+</script>
+ 
+</body>
+</html>
+ 
